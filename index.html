@@ -3,83 +3,238 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WeatherNow</title>
+  <title>WeatherNow — City Weather Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Reusable inline SVG icons (works offline with zero external assets) -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="grad-sun" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffe57f"/>
+        <stop offset="100%" stop-color="#f59e0b"/>
+      </linearGradient>
+      <linearGradient id="grad-cloud-light" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#d8e6f3"/>
+      </linearGradient>
+      <linearGradient id="grad-cloud-dark" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#d9e5f2"/>
+        <stop offset="100%" stop-color="#94a9c0"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Brand logo -->
+    <symbol id="icon-logo" viewBox="0 0 32 32">
+      <circle cx="20.5" cy="11.5" r="5.5" fill="url(#grad-sun)"/>
+      <path d="M9.5 24h12.5a4.8 4.8 0 0 0 .4-9.58A6.2 6.2 0 0 0 10.5 14.6 4.8 4.8 0 0 0 9.5 24Z" fill="#ffffff"/>
+    </symbol>
+
+    <!-- Search icon -->
+    <symbol id="icon-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <path d="m20 20-3.8-3.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Location pin -->
+    <symbol id="icon-pin" viewBox="0 0 24 24">
+      <path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 1 1 13 0c0 5.3-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="12" cy="10" r="2.2" fill="currentColor"/>
+    </symbol>
+
+    <!-- Wind icon -->
+    <symbol id="icon-wind" viewBox="0 0 24 24">
+      <path d="M3 9h10.5a2.5 2.5 0 1 0-2.4-3.2M3 13h14.5a2.5 2.5 0 1 1-2.4 3.2M3 17h7.5a2 2 0 1 1-1.9 2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Humidity icon -->
+    <symbol id="icon-humidity" viewBox="0 0 24 24">
+      <path d="M12 3.5c-2.6 3.7-6 7.4-6 11a6 6 0 0 0 12 0c0-3.6-3.4-7.3-6-11Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M9.4 15.2a3.2 3.2 0 0 0 2.6 2.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Sun -->
+    <symbol id="icon-sun" viewBox="0 0 64 64">
+      <g stroke="#fbbf24" stroke-width="4" stroke-linecap="round">
+        <line x1="32" y1="7" x2="32" y2="14"/>
+        <line x1="32" y1="50" x2="32" y2="57"/>
+        <line x1="7" y1="32" x2="14" y2="32"/>
+        <line x1="50" y1="32" x2="57" y2="32"/>
+        <line x1="14.3" y1="14.3" x2="19.3" y2="19.3"/>
+        <line x1="44.7" y1="44.7" x2="49.7" y2="49.7"/>
+        <line x1="49.7" y1="14.3" x2="44.7" y2="19.3"/>
+        <line x1="19.3" y1="44.7" x2="14.3" y2="49.7"/>
+      </g>
+      <circle cx="32" cy="32" r="13.5" fill="url(#grad-sun)"/>
+    </symbol>
+
+    <!-- Partly cloudy -->
+    <symbol id="icon-partly-cloudy" viewBox="0 0 64 64">
+      <circle cx="41" cy="21" r="10" fill="url(#grad-sun)"/>
+      <g stroke="#fbbf24" stroke-width="3" stroke-linecap="round">
+        <line x1="41" y1="5.5" x2="41" y2="8.5"/>
+        <line x1="56.5" y1="21" x2="53.5" y2="21"/>
+        <line x1="52" y1="10" x2="49.8" y2="12.2"/>
+        <line x1="30" y1="10" x2="32.2" y2="12.2"/>
+      </g>
+      <path d="M18 48h27a9 9 0 0 0 1-17.94 13 13 0 0 0-24.5-1.56A10 10 0 0 0 18 48Z" fill="url(#grad-cloud-light)" stroke="#b9cce0" stroke-width="1.4"/>
+    </symbol>
+
+    <!-- Cloudy -->
+    <symbol id="icon-cloud" viewBox="0 0 64 64">
+      <path d="M25 38h21a7 7 0 0 0 .5-13.98 10 10 0 0 0-18.9.38A7 7 0 0 0 25 38Z" fill="#b7cade" opacity="0.65"/>
+      <path d="M16 49h29a9.5 9.5 0 0 0 1-18.95A13 13 0 0 0 21 29a10.5 10.5 0 0 0-5 20Z" fill="url(#grad-cloud-dark)" stroke="#8fa6be" stroke-width="1.3"/>
+    </symbol>
+
+    <!-- Rain -->
+    <symbol id="icon-rain" viewBox="0 0 64 64">
+      <path d="M16 40h29a9.5 9.5 0 0 0 1-18.95A13 13 0 0 0 21 20a10.5 10.5 0 0 0-5 20Z" fill="url(#grad-cloud-dark)" stroke="#859cb5" stroke-width="1.3"/>
+      <g stroke="#2b90d9" stroke-width="3.2" stroke-linecap="round">
+        <line x1="23" y1="45" x2="20" y2="53"/>
+        <line x1="33" y1="47" x2="30" y2="55"/>
+        <line x1="43" y1="45" x2="40" y2="53"/>
+      </g>
+    </symbol>
+  </svg>
+
   <main class="app">
     <header class="app-header">
-      <h1>WeatherNow</h1>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg><use href="#icon-logo"></use></svg>
+        </span>
+        <div>
+          <h1>WeatherNow</h1>
+          <p class="brand-tagline">City Weather Dashboard</p>
+        </div>
+      </div>
+      <span class="status-pill">Week 1 · Sample Data</span>
     </header>
 
     <form class="search-form" role="search">
       <label for="city-input">Search for a city</label>
       <div class="search-row">
-        <input type="text" id="city-input" name="city" placeholder="e.g. Pune" autocomplete="off">
+        <div class="search-input-wrap">
+          <svg class="search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          <input type="text" id="city-input" name="city" placeholder="e.g. Pune" autocomplete="off">
+        </div>
         <button type="submit">Search</button>
       </div>
     </form>
 
     <section class="current-card" aria-labelledby="current-heading">
-      <h2 id="current-heading" class="section-title">Right now</h2>
-      <p class="city-name">Sample City</p>
-      <div class="current-main">
-        <span class="current-icon" aria-hidden="true">☀️</span>
-        <p class="current-temp">24°C</p>
+      <div class="current-top">
+        <div class="current-details">
+          <h2 id="current-heading" class="section-title">Right now</h2>
+          <p class="city-name">
+            <svg class="pin-icon" aria-hidden="true"><use href="#icon-pin"></use></svg>
+            <span>Sample City</span>
+          </p>
+          <div class="current-main">
+            <p class="current-temp">24°C</p>
+          </div>
+          <p class="current-condition">Sunny</p>
+        </div>
+
+        <span class="current-icon" aria-hidden="true">
+          <svg><use href="#icon-sun"></use></svg>
+        </span>
       </div>
-      <p class="current-condition">Sunny</p>
+
       <ul class="current-stats">
         <li>
-          <span class="stat-label">Wind</span>
-          <span class="wind-speed">12 km/h</span>
+          <span class="stat-icon" aria-hidden="true">
+            <svg><use href="#icon-wind"></use></svg>
+          </span>
+          <div class="stat-content">
+            <span class="stat-label">Wind</span>
+            <span class="wind-speed">12 km/h</span>
+          </div>
         </li>
         <li>
-          <span class="stat-label">Humidity</span>
-          <span class="humidity">48%</span>
+          <span class="stat-icon" aria-hidden="true">
+            <svg><use href="#icon-humidity"></use></svg>
+          </span>
+          <div class="stat-content">
+            <span class="stat-label">Humidity</span>
+            <span class="humidity">48%</span>
+          </div>
         </li>
       </ul>
     </section>
 
-    <section aria-labelledby="forecast-heading">
-      <h2 id="forecast-heading" class="section-title">7-day forecast</h2>
+    <section class="forecast-section" aria-labelledby="forecast-heading">
+      <div class="section-header">
+        <h2 id="forecast-heading" class="section-title">7-day forecast</h2>
+        <span class="range-hint">14° – 27° week range</span>
+      </div>
+
       <div class="forecast-row">
         <article class="forecast-card">
           <p class="forecast-day">Mon</p>
-          <span class="forecast-icon" aria-hidden="true">☀️</span>
+          <span class="forecast-icon" aria-hidden="true">
+            <svg><use href="#icon-sun"></use></svg>
+          </span>
           <p class="forecast-temps"><span class="temp-max">26°</span> <span class="temp-min">18°</span></p>
+          <span class="temp-bar" aria-hidden="true"></span>
         </article>
         <article class="forecast-card">
           <p class="forecast-day">Tue</p>
-          <span class="forecast-icon" aria-hidden="true">⛅</span>
+          <span class="forecast-icon" aria-hidden="true">
+            <svg><use href="#icon-partly-cloudy"></use></svg>
+          </span>
           <p class="forecast-temps"><span class="temp-max">25°</span> <span class="temp-min">17°</span></p>
+          <span class="temp-bar" aria-hidden="true"></span>
         </article>
         <article class="forecast-card">
           <p class="forecast-day">Wed</p>
-          <span class="forecast-icon" aria-hidden="true">☁️</span>
+          <span class="forecast-icon" aria-hidden="true">
+            <svg><use href="#icon-cloud"></use></svg>
+          </span>
           <p class="forecast-temps"><span class="temp-max">22°</span> <span class="temp-min">16°</span></p>
+          <span class="temp-bar" aria-hidden="true"></span>
         </article>
         <article class="forecast-card">
           <p class="forecast-day">Thu</p>
-          <span class="forecast-icon" aria-hidden="true">🌧</span>
+          <span class="forecast-icon" aria-hidden="true">
+            <svg><use href="#icon-rain"></use></svg>
+          </span>
           <p class="forecast-temps"><span class="temp-max">19°</span> <span class="temp-min">14°</span></p>
+          <span class="temp-bar" aria-hidden="true"></span>
         </article>
         <article class="forecast-card">
           <p class="forecast-day">Fri</p>
-          <span class="forecast-icon" aria-hidden="true">🌧</span>
+          <span class="forecast-icon" aria-hidden="true">
+            <svg><use href="#icon-rain"></use></svg>
+          </span>
           <p class="forecast-temps"><span class="temp-max">20°</span> <span class="temp-min">15°</span></p>
+          <span class="temp-bar" aria-hidden="true"></span>
         </article>
         <article class="forecast-card">
           <p class="forecast-day">Sat</p>
-          <span class="forecast-icon" aria-hidden="true">⛅</span>
+          <span class="forecast-icon" aria-hidden="true">
+            <svg><use href="#icon-partly-cloudy"></use></svg>
+          </span>
           <p class="forecast-temps"><span class="temp-max">23°</span> <span class="temp-min">16°</span></p>
+          <span class="temp-bar" aria-hidden="true"></span>
         </article>
         <article class="forecast-card">
           <p class="forecast-day">Sun</p>
-          <span class="forecast-icon" aria-hidden="true">☀️</span>
+          <span class="forecast-icon" aria-hidden="true">
+            <svg><use href="#icon-sun"></use></svg>
+          </span>
           <p class="forecast-temps"><span class="temp-max">27°</span> <span class="temp-min">18°</span></p>
+          <span class="temp-bar" aria-hidden="true"></span>
         </article>
       </div>
     </section>
+
+    <footer class="app-footer">
+      <p>Showing sample weather data for the Week 1 layout milestone. Live city search and API data coming in Week 2.</p>
+    </footer>
   </main>
 
   <script src="script.js"></script>

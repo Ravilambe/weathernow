@@ -1,29 +1,29 @@
 # WeatherNow: City Weather Dashboard
 
-A weather dashboard where you search for a city and see its current weather and a 7-day forecast. Built with HTML, CSS and vanilla JavaScript as part of the SkillMe Web Development internship.
+A weather dashboard where you search for a city and see its current weather and a 7-day forecast. Built with HTML, CSS and vanilla JavaScript as part of the **SkillMe Web Development Internship**.
 
 ## Week 1: Layout
 
-- Search form with a labelled input and a Search button
-- Current-weather card showing city, temperature, condition, wind and humidity
-- Row of seven forecast cards with day, icon and high/low temperatures
-- Styled with flexbox and CSS variables, with a responsive layout for small screens
-- Visible keyboard focus styles
-- Forecast row scrolls horizontally on narrow screens
+- Labelled search form with search icon, text input and Search button
+- Hero current-weather card showing city, temperature, condition, weather icon, wind speed and humidity
+- Row of seven consistent forecast cards (`.forecast-card`) with day, custom inline SVG weather icon, high/low temperatures and relative weekly range bar
+- Styled entirely with CSS (`style.css`) using flexbox, `gap` and CSS custom properties — zero inline styles in `index.html`
+- Responsive layout with smooth horizontal scrolling (`overflow-x: auto`) on narrow screens
+- Accessible, visible keyboard focus styles (`:focus-visible`) and `prefers-reduced-motion` support
 
-Data is sample data for now. Live weather will be added in later weeks.
+Data is sample data for Week 1. Dynamic rendering (Week 2), live Open-Meteo API integration (Week 3) and saved cities with deployment (Week 4) will be built in this same repository.
 
 ## Running it locally
 
-1. Clone the repository.
-2. Open `index.html` in a browser.
+1. Clone or download this repository.
+2. Open `index.html` in any web browser (no build step or API key required).
 
 ## Files
 
-- `index.html`: page structure
-- `style.css`: styles and design tokens
-- `script.js`: placeholder for upcoming JavaScript
+- `index.html`: semantic page structure and reusable inline SVG icon sprite
+- `style.css`: design tokens, layout, responsive breakpoints and weather icons styling
+- `script.js`: placeholder for Week 2 JavaScript
 
 ## Screenshot
 
-_Add a screenshot here before submitting._
+_Add a screenshot or short demo GIF here before submitting._
