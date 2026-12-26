@@ -1,12 +1,14 @@
 /* ==========================================================
    WeatherNow — Design Tokens & Stylesheet
-   Week 1: Layout & Visual System
+   Week 2: Dynamic Rendering, Unit Toggle & Condition Themes
    ========================================================== */
 
 :root {
-  /* Palette */
+  /* Palette (default: sunny daylight theme) */
   --bg: #eef4fa;
   --bg-accent: #dbeaf8;
+  --bg-glow-a: rgba(251, 191, 36, 0.2);
+  --bg-glow-b: rgba(56, 152, 224, 0.16);
   --card: #ffffff;
   --card-glass: rgba(255, 255, 255, 0.88);
   --ink: #10243e;
@@ -16,10 +18,17 @@
   --accent-ink: #ffffff;
   --accent-soft: #e6f2fa;
   --sun: #f59e0b;
+  --error: #b42318;
+  --error-bg: #fef3f2;
+  --error-line: rgba(180, 35, 24, 0.22);
+  --info: #0f5680;
+  --info-bg: rgba(255, 255, 255, 0.8);
+  --info-line: rgba(19, 99, 145, 0.22);
   --line: rgba(16, 36, 62, 0.09);
 
   /* Hero gradient */
   --hero-gradient: linear-gradient(135deg, #0d466d 0%, #146394 48%, #2185b8 100%);
+  --hero-glow: rgba(255, 224, 128, 0.32);
 
   /* Elevation */
   --shadow-sm: 0 2px 10px -2px rgba(16, 46, 82, 0.07);
@@ -36,6 +45,38 @@
   /* Typography */
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Stretch goal: dynamic atmosphere based on current weather condition */
+body[data-condition="partly-cloudy"] {
+  --bg: #edf3f8;
+  --bg-accent: #d7e4f1;
+  --bg-glow-a: rgba(251, 191, 36, 0.12);
+  --bg-glow-b: rgba(100, 155, 200, 0.18);
+  --hero-gradient: linear-gradient(135deg, #1b4e74 0%, #2a6c94 52%, #4a8eb3 100%);
+  --hero-glow: rgba(255, 232, 160, 0.22);
+}
+
+body[data-condition="cloudy"] {
+  --bg: #e7edf3;
+  --bg-accent: #d2dce7;
+  --bg-glow-a: rgba(148, 169, 192, 0.24);
+  --bg-glow-b: rgba(108, 132, 158, 0.16);
+  --accent: #315a7d;
+  --accent-hover: #244561;
+  --hero-gradient: linear-gradient(135deg, #334a63 0%, #48637d 52%, #637f99 100%);
+  --hero-glow: rgba(215, 230, 245, 0.2);
+}
+
+body[data-condition="rain"] {
+  --bg: #e1ebf3;
+  --bg-accent: #c5d9e8;
+  --bg-glow-a: rgba(43, 144, 217, 0.18);
+  --bg-glow-b: rgba(29, 78, 118, 0.18);
+  --accent: #13537d;
+  --accent-hover: #0d3c5c;
+  --hero-gradient: linear-gradient(135deg, #122c44 0%, #1a4566 50%, #24648a 100%);
+  --hero-glow: rgba(125, 200, 250, 0.2);
 }
 
 *,
@@ -59,14 +100,15 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(640px 420px at 88% -6%, rgba(251, 191, 36, 0.18), transparent 68%),
-    radial-gradient(680px 520px at 8% 12%, rgba(56, 152, 224, 0.16), transparent 68%),
+    radial-gradient(640px 420px at 88% -6%, var(--bg-glow-a), transparent 68%),
+    radial-gradient(680px 520px at 8% 12%, var(--bg-glow-b), transparent 68%),
     linear-gradient(180deg, var(--bg-accent) 0%, var(--bg) 42%, #f4f8fc 100%);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  transition: background 0.35s ease;
 }
 
 /* Main container */
@@ -127,6 +169,47 @@ body {
   font-size: 0.84rem;
   font-weight: 500;
   color: var(--muted);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.unit-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--card-glass);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.unit-toggle:hover {
+  border-color: rgba(19, 99, 145, 0.3);
+  box-shadow: 0 6px 16px -8px rgba(16, 46, 82, 0.2);
+}
+
+.unit-option {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.unit-option.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 4px 10px -4px rgba(19, 99, 145, 0.55);
 }
 
 .status-pill {
@@ -255,6 +338,28 @@ button:focus-visible {
   outline-offset: 0;
 }
 
+/* Inline validation and search feedback */
+.search-message {
+  margin: 2px 0 0;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+.search-message[data-type="error"] {
+  color: var(--error);
+  background: var(--error-bg);
+  border-color: var(--error-line);
+}
+
+.search-message[data-type="info"] {
+  color: var(--info);
+  background: var(--info-bg);
+  border-color: var(--info-line);
+}
+
 /* ==========================================================
    Hero Current-Weather Card
    ========================================================== */
@@ -281,7 +386,7 @@ button:focus-visible {
   width: 310px;
   height: 310px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 224, 128, 0.32) 0%, rgba(255, 224, 128, 0.08) 45%, transparent 72%);
+  background: radial-gradient(circle, var(--hero-glow) 0%, rgba(255, 224, 128, 0.06) 45%, transparent 72%);
   pointer-events: none;
 }
 
@@ -587,16 +692,8 @@ button:focus-visible {
   right: calc(100% - var(--bar-end, 90%));
   border-radius: 999px;
   background: linear-gradient(90deg, #38a3db 0%, #fbbf24 55%, #f59e0b 100%);
+  transition: left 0.25s ease, right 0.25s ease;
 }
-
-/* Sample weekly temperature spans (14°C min to 27°C max) */
-.forecast-card:nth-child(1) .temp-bar { --bar-start: 31%; --bar-end: 92%; }
-.forecast-card:nth-child(2) .temp-bar { --bar-start: 23%; --bar-end: 85%; }
-.forecast-card:nth-child(3) .temp-bar { --bar-start: 15%; --bar-end: 62%; }
-.forecast-card:nth-child(4) .temp-bar { --bar-start: 0%;  --bar-end: 38%; }
-.forecast-card:nth-child(5) .temp-bar { --bar-start: 8%;  --bar-end: 46%; }
-.forecast-card:nth-child(6) .temp-bar { --bar-start: 15%; --bar-end: 69%; }
-.forecast-card:nth-child(7) .temp-bar { --bar-start: 31%; --bar-end: 100%; }
 
 /* ==========================================================
    Footer
@@ -643,7 +740,11 @@ button:focus-visible {
   }
 
   .forecast-card,
-  .search-row button {
+  .search-row button,
+  .unit-toggle,
+  .unit-option,
+  .temp-bar::after,
+  body {
     transition: none;
   }
 }

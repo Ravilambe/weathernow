@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-condition="sunny">
   <!-- Reusable inline SVG icons (works offline with zero external assets) -->
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
     <defs>
@@ -111,10 +111,23 @@
           <p class="brand-tagline">City Weather Dashboard</p>
         </div>
       </div>
-      <span class="status-pill">Week 1 · Sample Data</span>
+
+      <div class="header-controls">
+        <button
+          type="button"
+          id="unit-toggle"
+          class="unit-toggle"
+          aria-pressed="false"
+          aria-label="Switch temperature unit to Fahrenheit"
+        >
+          <span class="unit-option is-active" data-unit="C">°C</span>
+          <span class="unit-option" data-unit="F">°F</span>
+        </button>
+        <span class="status-pill">Week 2 · Sample Data</span>
+      </div>
     </header>
 
-    <form class="search-form" role="search">
+    <form class="search-form" role="search" novalidate>
       <label for="city-input">Search for a city</label>
       <div class="search-row">
         <div class="search-input-wrap">
@@ -123,6 +136,7 @@
         </div>
         <button type="submit">Search</button>
       </div>
+      <p id="search-message" class="search-message" role="alert" aria-live="polite" hidden></p>
     </form>
 
     <section class="current-card" aria-labelledby="current-heading">
@@ -131,12 +145,12 @@
           <h2 id="current-heading" class="section-title">Right now</h2>
           <p class="city-name">
             <svg class="pin-icon" aria-hidden="true"><use href="#icon-pin"></use></svg>
-            <span>Sample City</span>
+            <span class="city-text">—</span>
           </p>
           <div class="current-main">
-            <p class="current-temp">24°C</p>
+            <p class="current-temp">—</p>
           </div>
-          <p class="current-condition">Sunny</p>
+          <p class="current-condition">—</p>
         </div>
 
         <span class="current-icon" aria-hidden="true">
@@ -151,7 +165,7 @@
           </span>
           <div class="stat-content">
             <span class="stat-label">Wind</span>
-            <span class="wind-speed">12 km/h</span>
+            <span class="wind-speed">—</span>
           </div>
         </li>
         <li>
@@ -160,7 +174,7 @@
           </span>
           <div class="stat-content">
             <span class="stat-label">Humidity</span>
-            <span class="humidity">48%</span>
+            <span class="humidity">—</span>
           </div>
         </li>
       </ul>
@@ -169,71 +183,15 @@
     <section class="forecast-section" aria-labelledby="forecast-heading">
       <div class="section-header">
         <h2 id="forecast-heading" class="section-title">7-day forecast</h2>
-        <span class="range-hint">14° – 27° week range</span>
+        <span class="range-hint">—</span>
       </div>
 
-      <div class="forecast-row">
-        <article class="forecast-card">
-          <p class="forecast-day">Mon</p>
-          <span class="forecast-icon" aria-hidden="true">
-            <svg><use href="#icon-sun"></use></svg>
-          </span>
-          <p class="forecast-temps"><span class="temp-max">26°</span> <span class="temp-min">18°</span></p>
-          <span class="temp-bar" aria-hidden="true"></span>
-        </article>
-        <article class="forecast-card">
-          <p class="forecast-day">Tue</p>
-          <span class="forecast-icon" aria-hidden="true">
-            <svg><use href="#icon-partly-cloudy"></use></svg>
-          </span>
-          <p class="forecast-temps"><span class="temp-max">25°</span> <span class="temp-min">17°</span></p>
-          <span class="temp-bar" aria-hidden="true"></span>
-        </article>
-        <article class="forecast-card">
-          <p class="forecast-day">Wed</p>
-          <span class="forecast-icon" aria-hidden="true">
-            <svg><use href="#icon-cloud"></use></svg>
-          </span>
-          <p class="forecast-temps"><span class="temp-max">22°</span> <span class="temp-min">16°</span></p>
-          <span class="temp-bar" aria-hidden="true"></span>
-        </article>
-        <article class="forecast-card">
-          <p class="forecast-day">Thu</p>
-          <span class="forecast-icon" aria-hidden="true">
-            <svg><use href="#icon-rain"></use></svg>
-          </span>
-          <p class="forecast-temps"><span class="temp-max">19°</span> <span class="temp-min">14°</span></p>
-          <span class="temp-bar" aria-hidden="true"></span>
-        </article>
-        <article class="forecast-card">
-          <p class="forecast-day">Fri</p>
-          <span class="forecast-icon" aria-hidden="true">
-            <svg><use href="#icon-rain"></use></svg>
-          </span>
-          <p class="forecast-temps"><span class="temp-max">20°</span> <span class="temp-min">15°</span></p>
-          <span class="temp-bar" aria-hidden="true"></span>
-        </article>
-        <article class="forecast-card">
-          <p class="forecast-day">Sat</p>
-          <span class="forecast-icon" aria-hidden="true">
-            <svg><use href="#icon-partly-cloudy"></use></svg>
-          </span>
-          <p class="forecast-temps"><span class="temp-max">23°</span> <span class="temp-min">16°</span></p>
-          <span class="temp-bar" aria-hidden="true"></span>
-        </article>
-        <article class="forecast-card">
-          <p class="forecast-day">Sun</p>
-          <span class="forecast-icon" aria-hidden="true">
-            <svg><use href="#icon-sun"></use></svg>
-          </span>
-          <p class="forecast-temps"><span class="temp-max">27°</span> <span class="temp-min">18°</span></p>
-          <span class="temp-bar" aria-hidden="true"></span>
-        </article>
-      </div>
+      <!-- Forecast cards are rendered dynamically by script.js -->
+      <div class="forecast-row"></div>
     </section>
 
     <footer class="app-footer">
-      <p>Showing sample weather data for the Week 1 layout milestone. Live city search and API data coming in Week 2.</p>
+      <p>Week 2 milestone · Rendered dynamically from JavaScript sample data. Live Open-Meteo API coming in Week 3.</p>
     </footer>
   </main>
 
